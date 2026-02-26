@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Sites — Concert Notifier{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="mb-0"><i class="bi bi-globe me-2"></i>售票網站管理</h4>
+</div>
+
+<div class="row g-4">
+  {% for site in sites %}
+  <div class="col-md-6 col-xl-3">
+    <div class="card h-100 {% if not site.enabled %}opacity-50{% endif %}">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <strong>{{ site.name }}</strong>
+        <div class="form-check form-switch mb-0">
+          <input class="form-check-input" type="checkbox" role="switch"
+                 id="toggle-{{ site.site_id }}"
+                 {% if site.enabled %}checked{% endif %}
+                 onchange="toggleSite('{{ site.site_id }}', this.checked)">
+        </div>
+      </div>
+      <div class="card-body">
+        <p class="mb-1 small">
+          <i class="bi bi-link-45deg me-1"></i>
+          <a href="{{ site.url }}" target="_blank" class="text-decoration-none text-truncate d-inline-block" style="max-width:200px">
+            {{ site.url }}
+          </a>
+        </p>
+        <p class="mb-1 small text-muted">
+          <i class="bi bi-code-slash me-1"></i>Scraper: {{ site.scraper }}
+          {% if site.requires_js %}
+            <span class="badge bg-info text-dark ms-1">JS</span>
+          {% endif %}
+        </p>
+        <hr class="border-secondary">
+        <p class="mb-1 small">
+          <span class="text-muted">最後執行：</span>
+          {{ site.last_run_at or '從未' }}
+        </p>
+        <p class="mb-0 small">
+          <span class="text-muted">狀態：</span>
+          {% if site.last_run_status == 'ok' %}
+            <span class="text-success">OK</span>
+          {% elif site.last_run_status %}
+            <span class="text-danger">{{ site.last_run_status }}</span>
+          {% else %}
+            <span class="text-muted">—</span>
+          {% endif %}
+          {% if site.consecutive_errors > 0 %}
+            <span class="badge bg-danger ms-1">{{ site.consecutive_errors }} 連續錯誤</span>
+          {% endif %}
+        </p>
+      </div>
+      <div class="card-footer">
+        <button class="btn btn-sm btn-outline-success w-100" onclick="runSite('{{ site.site_id }}')">
+          <i class="bi bi-play-fill me-1"></i>立即執行
+        </button>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleSite(siteId, enabled) {
+  fetch(`/api/sites/${siteId}/toggle`, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({enabled})
+  }).then(r => r.json()).then(d => {
+    console.log('Toggle result:', d);
+  }).catch(e => alert('Toggle failed: ' + e));
+}
+
+function runSite(siteId) {
+  if (!confirm(`確定要立即執行 ${siteId} 嗎？`)) return;
+  fetch('/api/run-now', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({site_id: siteId})
+  }).then(r => r.json()).then(d => {
+    alert(d.status === 'started' ? '已開始執行，請稍後查看 Events 頁面' : '執行中，請稍候');
+  });
+}
+</script>
+{% endblock %}

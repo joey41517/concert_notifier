@@ -1,0 +1,71 @@
+app:
+  host: "127.0.0.1"
+  port: 5050
+  debug: false
+
+scheduler:
+  check_interval_minutes: 60
+  run_on_startup: true
+
+calendar:
+  timezone: "Asia/Taipei"
+  calendar_id: "primary"
+  reminders:
+    - method: "email"
+      minutes: 10080    # 7天前
+    - method: "email"
+      minutes: 1440     # 1天前
+    - method: "popup"
+      minutes: 60       # 1小時前
+
+scraping:
+  request_timeout_seconds: 30
+  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+
+# 藝人名單來源 (source: "spotify" 或 "youtube")
+artist_filter:
+  enabled: true
+  source: "ytmusic"
+  cache_ttl_hours: 24      # 幾小時後重新抓 playlist
+
+  # YouTube 設定
+  playlist_ids:
+    # - "YOUR_PLAYLIST_ID"
+
+sites:
+  kham:
+    name: "寬宏藝術"
+    url: "https://kham.com.tw/application/UTK01/UTK0101_06.aspx?TYPE=1&CATEGORY=205"
+    enabled: true
+    scraper: "kham"
+    requires_js: true
+  niandai:
+    name: "年代售票"
+    url: "https://ticket.com.tw/application/UTK01/UTK0101_06.aspx?TYPE=1&CATEGORY=205"
+    enabled: true
+    scraper: "niandai"
+    requires_js: true
+  tixcraft:
+    name: "拓元售票"
+    url: "https://tixcraft.com/activity"
+    enabled: true
+    scraper: "tixcraft"
+    requires_js: true
+  kktix:
+    name: "KKTIX"
+    url: "https://kktix.com/events?utf8=%E2%9C%93&search=&max_price=&min_price=&start_at=&end_at=&event_tag_ids_in=1"
+    enabled: true
+    scraper: "kktix"
+    requires_js: false
+  ibon:
+    name: "ibon 售票"
+    url: "https://ticket.ibon.com.tw/Home/MoreResult?inATAPWebType=entertainment&inATAPID=96"
+    enabled: true
+    scraper: "ibon"
+    requires_js: true
+  opentix:
+    name: "OPENTIX"
+    url: "https://www.opentix.life/search/%20/ABOUT_TO_BEGIN?category=%E9%9F%B3%E6%A8%82-%E6%B5%81%E8%A1%8C%E9%9F%B3%E6%A8%82&type=programs"
+    enabled: true
+    scraper: "opentix"
+    requires_js: true

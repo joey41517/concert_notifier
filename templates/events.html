@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Events — Concert Notifier{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0"><i class="bi bi-calendar-event me-2"></i>事件記錄</h4>
+  <span class="text-muted small">共 {{ total }} 筆</span>
+</div>
+
+<!-- Filters -->
+<div class="card mb-3">
+  <div class="card-body py-2">
+    <form method="get" class="row g-2 align-items-center">
+      <div class="col-auto">
+        <label class="col-form-label col-form-label-sm">網站：</label>
+      </div>
+      <div class="col-auto">
+        <select name="site_id" class="form-select form-select-sm" onchange="this.form.submit()">
+          <option value="">全部</option>
+          <option value="kktix" {% if site_id_filter=='kktix' %}selected{% endif %}>KKTIX</option>
+          <option value="ibon" {% if site_id_filter=='ibon' %}selected{% endif %}>ibon</option>
+          <option value="opentix" {% if site_id_filter=='opentix' %}selected{% endif %}>OPENTIX</option>
+          <option value="kham" {% if site_id_filter=='kham' %}selected{% endif %}>KHAM</option>
+        </select>
+      </div>
+      <div class="col-auto">
+        <label class="col-form-label col-form-label-sm">狀態：</label>
+      </div>
+      <div class="col-auto">
+        <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+          <option value="">全部</option>
+          <option value="calendar_created" {% if status_filter=='calendar_created' %}selected{% endif %}>已建立</option>
+          <option value="detected" {% if status_filter=='detected' %}selected{% endif %}>偵測到</option>
+          <option value="calendar_failed" {% if status_filter=='calendar_failed' %}selected{% endif %}>Calendar失敗</option>
+          <option value="skipped" {% if status_filter=='skipped' %}selected{% endif %}>略過</option>
+        </select>
+      </div>
+      <div class="col-auto">
+        <a href="/events" class="btn btn-sm btn-outline-secondary">清除篩選</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    {% if events %}
+    <div class="table-responsive">
+      <table class="table table-dark table-hover mb-0 align-middle">
+        <thead>
+          <tr>
+            <th>演唱會</th>
+            <th>藝人</th>
+            <th>場地</th>
+            <th>開賣日</th>
+            <th>演唱會日期</th>
+            <th>網站</th>
+            <th>狀態</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for ev in events %}
+          <tr>
+            <td style="max-width:220px">
+              {% if ev.event_url %}
+                <a href="{{ ev.event_url }}" target="_blank" class="text-decoration-none" title="{{ ev.title }}">
+                  {{ (ev.title or '(無標題)')[:40] }}{% if ev.title and ev.title|length > 40 %}…{% endif %}
+                </a>
+              {% else %}
+                <span title="{{ ev.title }}">{{ (ev.title or '(無標題)')[:40] }}</span>
+              {% endif %}
+            </td>
+            <td>{{ ev.artist or '—' }}</td>
+            <td>{{ ev.venue or '—' }}</td>
+            <td>
+              <span class="{% if ev.ticket_sale_date %}text-warning{% else %}text-muted{% endif %}">
+                {{ ev.ticket_sale_date or '—' }}
+              </span>
+            </td>
+            <td>{{ ev.event_date or '—' }}</td>
+            <td><span class="badge bg-secondary">{{ ev.site_id }}</span></td>
+            <td>{% include '_status_badge.html' %}</td>
+            <td>
+              {% if ev.calendar_event_id %}
+                <a href="https://calendar.google.com/calendar/event?eid={{ ev.calendar_event_id }}"
+                   target="_blank" class="btn btn-sm btn-outline-light" title="在Google Calendar查看">
+                  <i class="bi bi-calendar-check"></i>
+                </a>
+              {% endif %}
+              {% if ev.status in ('calendar_failed', 'detected') %}
+                <button class="btn btn-sm btn-outline-warning" onclick="retryEvent({{ ev.id }})" title="重試Calendar建立">
+                  <i class="bi bi-arrow-clockwise"></i>
+                </button>
+              {% endif %}
+              {% if ev.error_message or ev.skip_reason %}
+                <button class="btn btn-sm btn-outline-danger" title="{{ ev.error_message or ev.skip_reason }}"
+                        data-bs-toggle="tooltip">
+                  <i class="bi bi-info-circle"></i>
+                </button>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if total_pages > 1 %}
+    <div class="d-flex justify-content-center py-3">
+      <nav>
+        <ul class="pagination pagination-sm mb-0">
+          {% if page > 1 %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page-1 }}&site_id={{ site_id_filter or '' }}&status={{ status_filter or '' }}">«</a>
+          </li>
+          {% endif %}
+          {% for p in range([1, page-2]|max, [total_pages+1, page+3]|min) %}
+          <li class="page-item {% if p == page %}active{% endif %}">
+            <a class="page-link" href="?page={{ p }}&site_id={{ site_id_filter or '' }}&status={{ status_filter or '' }}">{{ p }}</a>
+          </li>
+          {% endfor %}
+          {% if page < total_pages %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page+1 }}&site_id={{ site_id_filter or '' }}&status={{ status_filter or '' }}">»</a>
+          </li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <p class="text-muted p-4 mb-0 text-center">尚無事件記錄。</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Init tooltips
+document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => {
+  new bootstrap.Tooltip(el);
+});
+
+function retryEvent(eventId) {
+  fetch(`/api/events/${eventId}/retry`, {method: 'POST'})
+    .then(r => r.json())
+    .then(d => {
+      if (d.status === 'calendar_created') {
+        alert('Calendar 事件建立成功！');
+        location.reload();
+      } else {
+        alert('失敗：' + (d.error || JSON.stringify(d)));
+      }
+    });
+}
+</script>
+{% endblock %}

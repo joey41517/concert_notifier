@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-TW" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Concert Notifier{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    body { background-color: #0d1117; }
+    .navbar-brand { font-weight: 700; letter-spacing: 1px; }
+    .status-badge { font-size: 0.75rem; }
+    .table-dark th { background-color: #161b22; }
+    .card { border-color: #30363d; }
+    .card-header { background-color: #161b22; border-color: #30363d; }
+    pre { background: #161b22; padding: 1rem; border-radius: 4px; font-size: 0.8rem; }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom border-secondary mb-4">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/">
+      <i class="bi bi-music-note-beamed me-2"></i>Concert Notifier
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}" href="/">
+          <i class="bi bi-speedometer2 me-1"></i>Dashboard
+        </a></li>
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'sites.sites' %}active{% endif %}" href="/sites">
+          <i class="bi bi-globe me-1"></i>Sites
+        </a></li>
+        <li class="nav-item"><a class="nav-link {% if request.endpoint == 'events.events' %}active{% endif %}" href="/events">
+          <i class="bi bi-calendar-event me-1"></i>Events
+        </a></li>
+      </ul>
+      <div class="d-flex gap-2 align-items-center">
+        <a href="/auth/google" class="btn btn-sm btn-outline-warning">
+          <i class="bi bi-google me-1"></i>Google Auth
+        </a>
+        <button class="btn btn-sm btn-outline-success" id="runNowBtn" onclick="runNow()">
+          <i class="bi bi-play-fill me-1"></i>Run Now
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="container-fluid px-4">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/static/app.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

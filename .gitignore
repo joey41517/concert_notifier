@@ -1,0 +1,15 @@
+credentials.json
+token.json
+data/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.env
+*.log
+start.bat
+start_hidden.vbs

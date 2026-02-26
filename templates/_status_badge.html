@@ -1,0 +1,11 @@
+{% if ev.status == 'calendar_created' %}
+  <span class="badge bg-success status-badge"><i class="bi bi-calendar-check me-1"></i>已建立</span>
+{% elif ev.status == 'detected' %}
+  <span class="badge bg-primary status-badge"><i class="bi bi-search me-1"></i>偵測到</span>
+{% elif ev.status == 'calendar_failed' %}
+  <span class="badge bg-danger status-badge"><i class="bi bi-x-circle me-1"></i>Calendar失敗</span>
+{% elif ev.status == 'skipped' %}
+  <span class="badge bg-secondary status-badge"><i class="bi bi-skip-forward me-1"></i>略過</span>
+{% else %}
+  <span class="badge bg-warning text-dark status-badge">{{ ev.status }}</span>
+{% endif %}
